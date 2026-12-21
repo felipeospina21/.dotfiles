@@ -1,6 +1,11 @@
 [tools]
-node = "20"
+node = "24"
 go = "1.26.1"
+python = "3.14.7"
+"npm:hippo-memory" = "latest"
+"npm:@colbymchenry/codegraph" = "latest"
+"npm:@playwright/cli" = "latest"
+"npm:vercel" = "65.8.0"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]

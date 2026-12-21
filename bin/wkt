@@ -1,0 +1,13 @@
+#!/bin/bash
+# Pick a worktree and print its path. Use the `wkt` shell function to cd into it.
+
+base_path=".worktrees/"
+
+selected_dir=$(fd --type d --max-depth 1 --base-directory "$PWD/$base_path" . | fzf --prompt="Select a directory: " --preview="eza -lh --icons --sort=ext $PWD/$base_path/{}")
+
+if [ -n "$selected_dir" ]; then
+	echo "$PWD/$base_path/$selected_dir"
+else
+	echo "No directory selected. Exiting." >&2
+	exit 1
+fi

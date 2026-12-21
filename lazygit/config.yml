@@ -35,7 +35,7 @@ customCommands:
     description: "Push current branch to origin, no-verify (gpb --no-verify)"
     command: "git push origin {{.CheckedOutBranch.Name | quote}} --no-verify"
     loadingText: "Pushing to origin (no-verify)..."
-    output: log
+    output: terminal
   # gpbf -> force-with-lease push current branch to origin (no verify)
   # mnemonic: alt+shift+p = force Push
   - key: "<alt+shift+p>"
@@ -47,4 +47,4 @@ customCommands:
       - type: "confirm"
         title: "Force Push (with lease)"
         body: "Force-with-lease push '{{.CheckedOutBranch.Name}}' to origin? This rewrites remote history."
-    output: log
+    output: terminal

@@ -11,6 +11,7 @@ alias swap_del='rm -rf ~/.local/state/nvim/swap/*'
 alias kiro='kiro-cli'
 alias imgcat='wezterm imgcat'
 alias mmdc='npx -p @mermaid-js/mermaid-cli mmdc'
+alias pos='posting --collection ~/projects/disney/queries --env qa'
 
 alias mac-keys='bat $DOTFILES/skhd/skhdrc'
 alias mks='mac-keys | fzf'
@@ -43,24 +44,32 @@ alias jlm='jira issue list -a$(jira me)'
 # Brew
 alias brewup='brew upgrade $(brew outdated $(brew leaves) $(brew list --cask) | gum choose --no-limit)'
 
-# tok -> update ID_TOKEN in project .env.local, preserving other vars
+# _set_env_var FILE VAR VALUE -> replace VAR line in FILE (or append), preserving other vars
+function _set_env_var {
+	local env_file="$1" var="$2" value="$3"
+	if [ -f "$env_file" ] && grep -q "^${var}=" "$env_file"; then
+		local tmp
+		tmp=$(mktemp)
+		VAR="$var" VALUE="$value" awk '
+			index($0, ENVIRON["VAR"] "=") == 1 { print ENVIRON["VAR"] "=" ENVIRON["VALUE"]; next }
+			{ print }
+		' "$env_file" >"$tmp" && mv "$tmp" "$env_file"
+	else
+		echo "${var}=${value}" >>"$env_file"
+	fi
+}
+
+# tok -> update ID_TOKEN in project .env.local and API_TOKEN in the queries qa.local.env
 function tok {
 	token=$(gum input --password --char-limit 9999 --placeholder "paste token...")
 	if [ -n "$token" ]; then
-		local env_file=".env.local"
-		if [ -f "$env_file" ] && grep -q '^ID_TOKEN=' "$env_file"; then
-			# Replace existing ID_TOKEN line in place, preserving other vars
-			local tmp
-			tmp=$(mktemp)
-			ID_TOKEN="$token" awk '
-				/^ID_TOKEN=/ { print "ID_TOKEN=" ENVIRON["ID_TOKEN"]; next }
-				{ print }
-			' "$env_file" >"$tmp" && mv "$tmp" "$env_file"
-		else
-			# Append if file is new or ID_TOKEN not present
-			echo "ID_TOKEN=$token" >>"$env_file"
+		_set_env_var ".env.local" ID_TOKEN "$token"
+		echo "token updated in $PWD/.env.local"
+		local qa_file="$HOME/projects/disney/queries/qa.local.env"
+		if [ -f "$qa_file" ]; then
+			_set_env_var "$qa_file" API_TOKEN "$token"
+			echo "token updated in $qa_file"
 		fi
-		echo "token updated in $PWD/$env_file"
 	fi
 }
 
@@ -226,4 +235,10 @@ function dw() {
 
 	wezterm cli kill-pane --pane-id 0
 
+}
+
+# cd into a worktree picked by bin/wkt
+wkt() {
+	local dir
+	dir=$(command wkt) && cd "$dir"
 }
